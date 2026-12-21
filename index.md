@@ -50,53 +50,53 @@ Full list available on [Google Scholar](https://scholar.google.com/citations?use
 ### 2024
 - **[AFT]** DeFiAligner: Leveraging Symbolic Analysis and Large Language Models for Inconsistency Detection in Decentralized Finance
   - Rundong Gan, Liyi Zhou, Le Wang, **Kaihua Qin**, Xiaodong Lin
-- **[ICBC]** What Drives the (In) stability of a Stablecoin?
-  - Yujin Potter, Kornrapat Pongmala, **Kaihua Qin**, Ariah Klages-Mundt, Philipp Jovanovic, Christine Parlour, Arthur Gervais, Dawn Song
+- **[ICBC]** What Drives the (In)stability of a Stablecoin?
+  - Yujin Potter, Kornrapat Pongmala, **Kaihua Qin**, Ariah Klages-Mundt, Philipp Jovanovic, Christine A. Parlour, Arthur Gervais, Dawn Song
   - [arXiv](https://arxiv.org/abs/2307.11754)
 - **[Security]** Speculative Denial-of-Service Attacks In Ethereum
   - Aviv Yaish, **Kaihua Qin**, Liyi Zhou, Aviv Zohar, Arthur Gervais
   - [ePrint](https://eprint.iacr.org/2023/956)
-- **[WWW]** Blockchain censorship
-  - Anton Wahrstätter, Jens Ernstberger, Aviv Yaish, Liyi Zhou, **Kaihua Qin**, Taro Tsuchiya, Sebastian Steinhorst, Davor Svetinovic, Nicolas Christin, Mikolaj Barczentewicz, others
+- **[WWW]** Blockchain Censorship
+  - Anton Wahrstätter, Jens Ernstberger, Aviv Yaish, Liyi Zhou, **Kaihua Qin**, Taro Tsuchiya, Sebastian Steinhorst, Davor Svetinovic, Nicolas Christin, Mikolaj Barczentewicz, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2305.18545)
 
 ### 2023
-- **[Security]** The blockchain imitation game
+- **[Security]** The Blockchain Imitation Game
   - **Kaihua Qin**, Stefanos Chaliasos, Liyi Zhou, Benjamin Livshits, Dawn Song, Arthur Gervais
   - Tags: Best DeFi Papers Award 2023; SBC'23
   - [arXiv](https://arxiv.org/abs/2303.17877) | [Blog](https://medium.com/@kaihua.qin/the-blockchain-imitation-game-c489553efd83)
-- **[FC]** Mitigating decentralized finance liquidations with reversible call options
+- **[FC]** Mitigating Decentralized Finance Liquidations with Reversible Call Options
   - **Kaihua Qin**, Jens Ernstberger, Liyi Zhou, Philipp Jovanovic, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2303.15162)
-- **[WWW]** On how zero-knowledge proof blockchain mixers improve, and worsen user privacy
+- **[WWW]** On How Zero-Knowledge Proof Blockchain Mixers Improve, and Worsen User Privacy
   - Zhipeng Wang, Stefanos Chaliasos, **Kaihua Qin**, Liyi Zhou, Lifeng Gao, Pascal Berrang, Benjamin Livshits, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2201.09035)
-- **[S&P]** Sok: Decentralized finance (defi) attacks
+- **[S&P]** SoK: Decentralized Finance (DeFi) Attacks
   - Liyi Zhou, Xihan Xiong, Jens Ernstberger, Stefanos Chaliasos, Zhipeng Wang, Ye Wang, **Kaihua Qin**, Roger Wattenhofer, Dawn Song, Arthur Gervais
   - Tags: SBC'22
   - [arXiv](https://arxiv.org/abs/2208.13035)
 
 ### 2022
-- **[S&P]** Quantifying blockchain extractable value: How dark is the forest?
+- **[S&P]** Quantifying Blockchain Extractable Value: How dark is the forest?
   - **Kaihua Qin**, Liyi Zhou, Arthur Gervais
   - Tags: Cybersecurity Award 2023 -- Best Practical Paper; SBC'22; CESC'22
   - [arXiv](https://arxiv.org/abs/2101.05511)
-- **[FC]** Speculative multipliers on defi: Quantifying on-chain leverage risks
+- **[FC]** Speculative Multipliers on DeFi: Quantifying On-Chain Leverage Risks
   - Zhipeng Wang, **Kaihua Qin**, Duc Vu Minh, Arthur Gervais
   - [PDF](https://fc22.ifca.ai/preproceedings/71.pdf)
 
 ### 2021
-- **[IMC]** An empirical study of defi liquidations: Incentives, risks, and instabilities
+- **[IMC]** An empirical study of DeFi liquidations: incentives, risks, and instabilities
   - **Kaihua Qin**, Liyi Zhou, Pablo Gamito, Philipp Jovanovic, Arthur Gervais
   - Tags: SBC'22
   - [arXiv](https://arxiv.org/abs/2106.06389)
-- **[S&P]** High-frequency trading on decentralized on-chain exchanges
-  - Liyi Zhou, **Kaihua Qin**, Christof Ferreira Torres, Duc V Le, Arthur Gervais
+- **[S&P]** High-Frequency Trading on Decentralized On-Chain Exchanges
+  - Liyi Zhou, **Kaihua Qin**, Christof Ferreira Torres, Duc Viet Le, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2009.14021)
-- **[S&P]** On the just-in-time discovery of profit-generating transactions in defi protocols
+- **[S&P]** On the Just-In-Time Discovery of Profit-Generating Transactions in DeFi Protocols
   - Liyi Zhou, **Kaihua Qin**, Antoine Cully, Benjamin Livshits, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2103.02228)
-- **[FC]** Attacking the defi ecosystem with flash loans for fun and profit
+- **[FC]** Attacking the DeFi Ecosystem with Flash Loans for Fun and Profit
   - **Kaihua Qin**, Liyi Zhou, Benjamin Livshits, Arthur Gervais
   - [arXiv](https://arxiv.org/abs/2003.03810) | [Blog](https://hackingdistributed.com/2020/03/11/flash-loans/)
 

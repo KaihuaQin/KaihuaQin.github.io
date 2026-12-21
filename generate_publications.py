@@ -146,8 +146,9 @@ BIB_ICON = (
 
 SKIP_BIB_FIELDS = {'_type', '_id', 'abbr', 'tags', 'arxiv', 'eprint', 'blog', 'pdf'}
 BIB_FIELD_ORDER = [
-    'author', 'title', 'booktitle', 'journal', 'year', 'volume', 'number',
-    'pages', 'publisher', 'address', 'organization', 'doi',
+    'author', 'title', 'editor', 'booktitle', 'journal', 'series', 'volume',
+    'number', 'pages', 'publisher', 'address', 'organization', 'year', 'url',
+    'doi',
 ]
 
 
