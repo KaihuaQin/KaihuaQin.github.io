@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- K for Kaihua, drawn as a stop where the four lines of the research map meet -->
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <g stroke-width="13" stroke-linecap="round">
+    <path d="M52 11L17 32" stroke="#d42a3c"/>
+    <path d="M52 53L17 32" stroke="#f0ab00"/>
+    <path d="M17 10V32" stroke="#1f4fd1"/>
+    <path d="M17 54V32" stroke="#12a19a"/>
+  </g>
+  <circle cx="17" cy="32" r="9.5" fill="#fff" stroke="#16181d" stroke-width="6.5"/>
+</svg>
