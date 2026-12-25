@@ -483,6 +483,14 @@
       text-align: left;
     }
 
+    .label-left span {
+      top: 50%;
+      right: 46px;
+      width: min-content;
+      text-align: right;
+      transform: translateY(-50%);
+    }
+
     /* Crossings: topics shared by two areas */
     .hub::before {
       inset: 6px;
@@ -1080,7 +1088,7 @@
               <use class="drip" href="#drip" fill="var(--economics)" style="--y: 300px" />
             </g>
             <g data-areas="systems">
-              <path stroke="var(--systems)" d="M5.5 0H268M334 0H926Q950 0 950 21V200" />
+              <path stroke="var(--systems)" d="M5.5 0H268M334 0H926Q950 0 950 21V217" />
               <use class="drip" href="#drip" fill="var(--systems)" style="--y: 0px" />
             </g>
             <g data-areas="agents">
@@ -1127,7 +1135,7 @@
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 37.5%; --r: 0"><span>Confidential computing</span></button>
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 48.5%; --r: 0"><span>Distributed computing</span></button>
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 69%; --r: 0"><span>Blockchains</span></button>
-          <button type="button" class="stop label-below" data-areas="systems" style="--x: 95%; --r: 2"><span>Applied cryptography</span></button>
+          <button type="button" class="stop label-left" data-areas="systems" style="--x: 95%; --r: 2"><span>Applied cryptography</span></button>
           <button type="button" class="stop label-below" data-areas="agents" style="--x: 37.5%; --r: 1"><span>Multi-agent systems</span></button>
           <button type="button" class="stop label-below" data-areas="agents" style="--x: 48.5%; --r: 1"><span>Access control</span></button>
           <button type="button" class="stop label-above" data-areas="agents" style="--x: 69%; --r: 1"><span>Autonomous agents</span></button>
