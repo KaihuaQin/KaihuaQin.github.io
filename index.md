@@ -6,7 +6,7 @@ Assistant Professor in Computer Science at the University of Warwick.
 
 I am an Assistant Professor in the Department of Computer Science at the University of Warwick.
 
-My research focuses on understanding and tackling security challenges in emerging computational systems. I study how new system architectures create novel security, trust, and incentive problems, and develop principled methods to analyze and address them. Across these domains, I am interested in both uncovering new vulnerabilities and designing practical defenses, combining rigorous systems and security research with AI-based techniques for analyzing, protecting, and optimizing complex systems.
+My research focuses on understanding and tackling security challenges in emerging computational systems. I study the novel security, trust, and incentive problems these systems create, and develop principled methods to analyze and address them. Across these domains, I am interested in both uncovering new vulnerabilities and designing practical defenses, combining rigorous systems and security research with AI-based techniques for analyzing, protecting, and optimizing complex systems.
 
 A major part of my work investigates decentralized systems such as blockchains and DeFi, drawing on distributed systems, applied cryptography, confidential computing, game theory, and mechanism design to understand their security and incentive structures. I also increasingly study AI-driven and agentic systems, including the security risks that arise when autonomous agents interact with software, users, markets, and one another.
 
@@ -19,9 +19,9 @@ I am always looking for self-motivated students. If you are interested, please r
 ## Research Interests
 
 *   **Decentralized Systems**: Securing blockchains and decentralized systems, focusing on information security, distributed computing, and applied cryptography.
-*   **Cryptoeconomics**: Using game theory, mechanism design, and causal inference to align incentives and ensure resilient decentralized finance.
-*   **AI for Security**: Applying AI to enhance cybersecurity, including automating threat detection and vulnerability management.
 *   **Secure Agentic Systems**: Designing secure architectures, infrastructure, and protocols for dependable AI agent ecosystems.
+*   **AI for Security**: Applying AI to enhance cybersecurity, including automating threat detection and vulnerability management.
+*   **Cryptoeconomics**: Using game theory, mechanism design, and causal inference to align incentives and ensure resilient decentralized finance.
 
 ## Publications
 

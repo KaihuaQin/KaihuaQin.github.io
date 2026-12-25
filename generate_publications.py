@@ -131,20 +131,23 @@ def format_authors(authors):
     return ', '.join(formatted)
 
 
-FILE_ICON = (
-    '<svg class="far fa-file-pdf svg-inline--fa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
-    'role="img" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 64C0 28.7 28.7 0 64 0L224 0l0 128c0 17.7 14.3 32 32 32l128 0 0 144-208 0c-35.3 0-64 28.7-64 64l0 144-48 0c-35.3 0-64-28.7-64-64L0 64zm384 64l-128 0L256 0 384 128zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"/></svg>'
-)
-BLOG_ICON = (
-    '<svg class="fas fa-blog svg-inline--fa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" '
-    'role="img" aria-hidden="true" focusable="false"><path fill="currentColor" d="M192 32c0 17.7 14.3 32 32 32c123.7 0 224 100.3 224 224c0 17.7 14.3 32 32 32s32-14.3 32-32C512 128.9 383.1 0 224 0c-17.7 0-32 14.3-32 32zm0 96c0 17.7 14.3 32 32 32c70.7 0 128 57.3 128 128c0 17.7 14.3 32 32 32s32-14.3 32-32c0-106-86-192-192-192c-17.7 0-32 14.3-32 32zM96 144c0-26.5-21.5-48-48-48S0 117.5 0 144V368c0 79.5 64.5 144 144 144s144-64.5 144-144s-64.5-144-144-144H128v96h16c26.5 0 48 21.5 48 48s-21.5 48-48 48s-48-21.5-48-48V144z"/></svg>'
-)
-BIB_ICON = (
-    '<svg class="svg-inline--fa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-    'role="img" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.2 4.5L4.5 12l3.7 7.5h2.4L6.7 12 10.6 4.5H8.2zm7.6 0h-2.4L16.3 12l-3.9 7.5h2.4L19.5 12 15.8 4.5z"/></svg>'
-)
+# Years start open, newest first, until at least this many papers are showing.
+# Older years start closed and open on click.
+MIN_OPEN_PAPERS = 8
 
-SKIP_BIB_FIELDS = {'_type', '_id', 'abbr', 'tags', 'arxiv', 'eprint', 'blog', 'pdf'}
+# Research areas a paper can list in publications.bib, e.g. areas={systems, ai}.
+# Same names, order and colours as the map in index.html.
+AREAS = {
+    'systems': 'Decentralized systems',
+    'agents': 'Secure agentic systems',
+    'ai': 'AI for security',
+    'economics': 'Cryptoeconomics',
+}
+
+# Short venue names in publications.bib that need spelling out on the page
+VENUE_NAMES = {'S&P': 'IEEE S&P', 'Security': 'USENIX Security'}
+
+SKIP_BIB_FIELDS = {'_type', '_id', 'abbr', 'areas', 'tags', 'arxiv', 'eprint', 'blog', 'pdf'}
 BIB_FIELD_ORDER = [
     'author', 'title', 'editor', 'booktitle', 'journal', 'series', 'volume',
     'number', 'pages', 'publisher', 'address', 'organization', 'year', 'url',
@@ -153,8 +156,8 @@ BIB_FIELD_ORDER = [
 
 
 def venue_label(entry):
-    venue = html_escape(entry.get('abbr', ''))
-    return re.sub(r'\s+\d{2}$', '', venue)
+    venue = re.sub(r'\s+\d{2}$', '', entry.get('abbr', ''))
+    return html_escape(VENUE_NAMES.get(venue, venue))
 
 
 def parse_tags(entry):
@@ -165,11 +168,23 @@ def parse_tags(entry):
 
 
 def make_tags_html(entry):
-    tags = parse_tags(entry)
-    if not tags:
-        return ''
-    chips = ''.join(f'<span class="pub-tag">{html_escape(tag)}</span>' for tag in tags)
-    return f'<div class="pub-tags">\n                  {chips}\n                </div>'
+    tags = []
+    for tag in parse_tags(entry):
+        label = html_escape(tag.replace(' -- ', ', '))
+        tags.append(f'<strong>{label}</strong>' if 'Award' in tag else label)
+    return ' &middot; '.join(tags)
+
+
+def make_areas_html(entry):
+    areas = [area.strip() for area in entry.get('areas', '').split(',') if area.strip()]
+    unknown = [area for area in areas if area not in AREAS]
+    if unknown:
+        raise ValueError(f"{entry['_id']}: unknown area {', '.join(unknown)} (use {', '.join(AREAS)})")
+    if not areas:
+        return '<span class="paper-areas"></span>'
+    names = {area: name for area, name in AREAS.items() if area in areas}
+    boxes = ''.join(f'<i class="area-box area-{area}" title="{name}"></i>' for area, name in names.items())
+    return f'<span class="paper-areas" role="img" aria-label="{", ".join(names.values())}">{boxes}</span>'
 
 
 def make_bibtex(entry):
@@ -182,95 +197,117 @@ def make_bibtex(entry):
     return '\n'.join(lines)
 
 
-def make_links(entry):
+def paper_links(entry):
     links = []
     if 'arxiv' in entry:
-        links.append(f'<a href="https://arxiv.org/abs/{entry["arxiv"]}" target="_blank">{FILE_ICON} arXiv</a>')
+        links.append(('arXiv', f"https://arxiv.org/abs/{entry['arxiv']}"))
     if 'eprint' in entry:
-        links.append(f'<a href="https://eprint.iacr.org/{entry["eprint"]}" target="_blank">{FILE_ICON} ePrint</a>')
-    if 'blog' in entry:
-        links.append(f'<a href="{entry["blog"]}" target="_blank">{BLOG_ICON} Blog</a>')
+        links.append(('ePrint', f"https://eprint.iacr.org/{entry['eprint']}"))
     if 'pdf' in entry:
-        links.append(f'<a href="{entry["pdf"]}" target="_blank">{FILE_ICON} PDF</a>')
-    bibtex = html_escape(make_bibtex(entry))
-    links.append(
-        f'<button type="button" class="bibtex-copy" data-bibtex="{bibtex}">{BIB_ICON} '
-        f'<span class="bibtex-label">BibTeX</span></button>'
-    )
-    return '\n                  '.join(links)
+        links.append(('PDF', entry['pdf']))
+    if not links and 'url' in entry:
+        links.append(('Paper', entry['url']))
+    # Few papers have a blog post, so it goes first: the links are right-aligned
+    # and the ones every paper has then line up down the list
+    if 'blog' in entry:
+        links.insert(0, ('Blog', entry['blog']))
+    return links
+
+
+def make_link(label, url):
+    return f'<a href="{html_escape(url)}" target="_blank" rel="noopener">{label}</a>'
+
+
+def with_icon(icon, label):
+    # The icons themselves are defined once, at the top of <body> in index.html
+    return f'<svg class="icon" aria-hidden="true"><use href="#icon-{icon}" /></svg><span>{label}</span>'
+
+
+def make_icon_link(label, url):
+    icon = 'blog' if label == 'Blog' else 'file'
+    return (f'<a class="icon-link" href="{html_escape(url)}" target="_blank" rel="noopener">'
+            f'{with_icon(icon, label)}</a>')
 
 
 def make_entry_html(entry):
-    venue = venue_label(entry)
     title = html_escape(entry.get('title', ''))
-    authors = format_authors(entry.get('author', ''))
-    tags_html = make_tags_html(entry)
-    links_html = make_links(entry)
-    links_div = f'<div class="pub-links">\n                  {links_html}\n                </div>' if links_html else ''
+    links = paper_links(entry)
+    tags = make_tags_html(entry)
 
-    parts = [
-        f'<div class="pub-title">{title}</div>',
-        f'<div class="pub-authors">\n                  {authors}\n                </div>',
-        tags_html,
-        links_div,
+    # The title opens the paper itself, so a blog post alone does not count
+    paper_url = next((url for label, url in links if label != 'Blog'), None)
+    main = [
+        f'<h4>{make_link(title, paper_url) if paper_url else title}</h4>',
+        f'<p class="paper-authors">{format_authors(entry.get("author", ""))}</p>',
     ]
-    details = '\n                '.join(part for part in parts if part)
+    if tags:
+        main.append(f'<p class="paper-tags">{tags}</p>')
 
-    return f'''            <li class="pub-item">
-              <div class="pub-venue-tag">{venue}</div>
-              <div class="pub-details">
-                {details}
-              </div>
-            </li>'''
+    actions = [make_icon_link(label, url) for label, url in links]
+    actions.append(
+        f'<button type="button" class="bibtex-copy icon-link" aria-label="Copy BibTeX for {title}" '
+        f'data-bibtex="{html_escape(make_bibtex(entry))}">{with_icon("bibtex", "BibTeX")}</button>'
+    )
+
+    main_html = '\n              '.join(main)
+    actions_html = '\n              '.join(actions)
+    return f'''          <li class="paper">
+            {make_areas_html(entry)}
+            <div class="paper-main">
+              {main_html}
+            </div>
+            <span class="paper-venue">{venue_label(entry)}</span>
+            <div class="paper-links">
+              {actions_html}
+            </div>
+          </li>'''
 
 
 def load_entries():
     return parse_bibtex(BIB_PATH.read_text(encoding='utf-8'))
 
 
+def make_year_html(year, entries, is_open):
+    items = '\n'.join(make_entry_html(entry) for entry in entries)
+    return f'''      <details class="year"{' open' if is_open else ''}>
+        <summary><h3>{year}</h3></summary>
+        <ul class="paper-list">
+{items}
+        </ul>
+      </details>'''
+
+
 def generate_publications_html():
-    entries = load_entries()
     years = {}
-    for entry in entries:
+    for entry in load_entries():
         years.setdefault(entry.get('year', '0'), []).append(entry)
 
-    html_sections = []
-    for year in sorted(years.keys(), key=int, reverse=True):
-        year_html = f'        <div class="year-group">\n'
-        year_html += f'          <div class="year-header">{year}</div>\n'
-        year_html += f'          <ul class="pub-list">\n'
-        for entry in years[year]:
-            year_html += f'{make_entry_html(entry)}\n'
-        year_html += f'          </ul>\n'
-        year_html += f'        </div>'
-        html_sections.append(year_html)
+    sections = []
+    shown = 0
+    for year in sorted(years, key=int, reverse=True):
+        sections.append(make_year_html(year, years[year], is_open=shown < MIN_OPEN_PAPERS))
+        shown += len(years[year])
+    return '\n'.join(sections)
 
-    return '\n\n'.join(html_sections)
 
 def update_index_html():
     index_path = Path('index.html')
     pub_html = generate_publications_html()
     index_content = index_path.read_text(encoding='utf-8')
-    
-    # Target the content AFTER the Google Scholar link
-    # We look for <section id="publications" ...> ... <p ...>Full list ...</p> (CAPTURE START) ... (CAPTURE END) </section>
-    
-    # More robust regex: Find the Publications section, keep the header and google scholar link, replace the rest up to </section>
-    pattern = r'(<section id="publications" class="content-section">\s*<h2>Publications</h2>\s*<p[^>]*>.*?Google Scholar</a>\.</p>)([\s\S]*?)(</section>)'
-    
-    match = re.search(pattern, index_content, re.DOTALL)
-    
-    if match:
-        header_part = match.group(1)
-        closing_tag = match.group(3)
-        
-        new_content = index_content[:match.start()] + header_part + '\n\n' + pub_html + '\n\n      ' + closing_tag + index_content[match.end():]
+
+    # Replace content between markers
+    pattern = r'(<!-- PUBLICATIONS START -->)([\s\S]*?)(<!-- PUBLICATIONS END -->)'
+
+    if re.search(pattern, index_content):
+        new_content = re.sub(
+            pattern,
+            lambda m: m.group(1) + '\n' + pub_html + '\n      ' + m.group(3),
+            index_content
+        )
         index_path.write_text(new_content, encoding='utf-8')
         print("Updated index.html with new publications list.")
     else:
-        print("Could not find publications section to update. Please check index.html structure.")
-
-
+        print("Could not find markers in index.html")
 
 
 def make_entry_md(entry):
