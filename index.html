@@ -356,9 +356,12 @@
       font-weight: 700;
     }
 
-    /* Research: the topics and the map.
-       From 1100px they share one box: topics on the left, each under a bar that lines up with its line on the map.
-       --x and --r (row) place a stop there; --sx/--sy place it on the small map shown on narrower screens. */
+    /* Research: the topics on the left, each under a bar that lines up with its line on the map.
+       The window's width alone decides which map shows:
+         1100px and up   the full map; --x and --r (row) place a stop
+         601 to 1099px   a simpler one, with only the stops where two areas meet;
+                         --sx places those, as a share of the map's own width
+         up to 600px     no map, the descriptions carry the same areas */
     .research {
       background: var(--map-bg);
       border-top: 1px solid var(--rule);
@@ -392,6 +395,9 @@
 
     .map-lines path {
       vector-effect: non-scaling-stroke;
+    }
+
+    .map-lines [data-areas] {
       transition: opacity .2s;
     }
 
@@ -399,7 +405,7 @@
       opacity: .16;
     }
 
-    .map-lines-narrow {
+    .map-lines-small {
       display: none;
     }
 
@@ -493,12 +499,6 @@
       white-space: nowrap;
     }
 
-    .label-top span {
-      bottom: 41px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
     .label-se span,
     .label-sw span {
       top: 38px;
@@ -517,62 +517,13 @@
       right: 38px;
     }
 
-    /* Topic labels on the small map; on wide screens the topics themselves label the lines */
-    .line-name {
-      display: none;
-      position: absolute;
-      min-height: 34px;
-      padding: 4px 11px 0;
-      border: 0;
-      border-radius: 6px;
-      color: var(--on-bright);
-      font: 800 16px Overpass, Arial, sans-serif;
-      white-space: nowrap;
-      cursor: pointer;
-      transform: translateX(-50%);
-    }
-
-    .line-name[aria-pressed="true"] {
-      outline: 3px solid var(--ink);
-      outline-offset: 2px;
-    }
-
-    .line-agents {
-      left: 24.6%;
-      top: 18px;
-      background: var(--agents);
-      color: var(--on-deep);
-      transform: translateX(-46%);
-    }
-
-    .line-ai {
-      left: 50%;
-      top: 103px;
-      background: var(--ai);
-    }
-
-    .line-economics {
-      left: 50%;
-      top: 253px;
-      background: var(--economics);
-    }
-
-    .line-systems {
-      left: 75.4%;
-      top: 18px;
-      background: var(--systems);
-      color: var(--on-deep);
-      transform: translateX(-54%);
-    }
-
     .areas {
       list-style: none;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 38px var(--gutter) 44px;
+      padding: 6px var(--gutter) 44px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px 32px;
+      gap: 26px;
     }
 
     .areas li {
@@ -622,9 +573,12 @@
       color: var(--soft);
     }
 
-    @media (min-width: 1100px) {
+    /* Both maps */
+    @media (min-width: 601px) {
       .research {
-        --row: 156px;
+        --row-height: 156;
+        --topic-width: 31%;
+        --row: calc(var(--row-height) * 1px);
         --top: 94px;
         display: grid;
       }
@@ -650,6 +604,11 @@
         overflow: visible;
       }
 
+      /* Undoes the stretching of the map (1184 wide at most, 100 of its units per row) */
+      .drip {
+        transform: translate(288px, var(--y)) scale(calc(1000 / 1184), calc(100 / var(--row-height)));
+      }
+
       /* Lies over the map: only the topics themselves take clicks */
       .areas-band {
         pointer-events: none;
@@ -662,7 +621,7 @@
 
       .areas li {
         position: relative;
-        width: 31%;
+        width: var(--topic-width);
         height: var(--row);
         padding: 18px 24px 0 0;
         pointer-events: auto;
@@ -687,6 +646,64 @@
       }
     }
 
+    /* The simpler map */
+    @media (min-width: 601px) and (max-width: 1099px) {
+      .research {
+        --row-height: 152;
+        --bar: 30%;
+        /* A topic is as wide as its bar and drop; the map starts a little after them */
+        --topic-width: calc(var(--bar) + 67px);
+        --map-start: calc(var(--bar) + 84px);
+      }
+
+      .map-lines-wide,
+      .stop:not(.hub) {
+        display: none;
+      }
+
+      .map-lines-small {
+        display: block;
+        height: calc(3 * var(--row));
+        overflow: visible;
+      }
+
+      .map-bars {
+        width: var(--bar);
+      }
+
+      .map-crossings {
+        left: var(--map-start);
+        width: calc(100% - var(--map-start));
+      }
+
+      .stop {
+        left: calc(var(--map-start) + var(--sx) * (100% - var(--map-start)));
+      }
+
+      .areas li {
+        padding-right: 8px;
+      }
+    }
+
+    @media (min-width: 601px) and (max-width: 919px) {
+      .small-wrap span {
+        width: min-content;
+        white-space: normal;
+        text-align: left;
+      }
+    }
+
+    /* Narrow columns: smaller headings, and room for one more line of text */
+    @media (min-width: 601px) and (max-width: 719px) {
+      .research {
+        --row-height: 172;
+      }
+
+      .areas h3 {
+        font-size: 19px;
+      }
+    }
+
     @media (min-width: 1280px) {
       /* Leaves the corner to the theme button */
       .lead {
@@ -694,7 +711,7 @@
       }
 
       .research {
-        --row: 142px;
+        --row-height: 142;
       }
     }
 
@@ -819,14 +836,29 @@
       margin: 3px 0 0;
     }
 
-    .paper-venue,
     .paper-authors,
     .paper-tags {
       color: var(--soft);
     }
 
+    .paper-venue {
+      font-weight: 700;
+    }
+
     .paper-tags strong {
       color: var(--award);
+    }
+
+    .paper-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 18px;
+    }
+
+    .paper-tags abbr {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
     }
 
     /* Right-aligned links of equal width, so each kind forms a column down the list */
@@ -840,6 +872,11 @@
 
     .paper-links .icon-link {
       min-width: 64px;
+    }
+
+    /* Website and Blog, before the two links every paper has: as wide as the longer one */
+    .paper-links .icon-link:nth-last-child(n + 3) {
+      min-width: 77px;
     }
 
     /* Icon and colour already mark these as links */
@@ -928,68 +965,30 @@
         padding-top: 0;
       }
 
-      .map {
-        height: 410px;
-        width: auto;
-        max-width: 640px;
-      }
-
-      .map-lines-wide,
-      .stop:not(.hub) {
-        display: none;
-      }
-
-      .map-lines-narrow,
-      .line-name {
-        display: block;
-      }
-
-      .stop {
-        left: var(--sx);
-        top: var(--sy);
-      }
-
-      .hub span {
-        inset: auto;
-        transform: none;
-      }
-
-      .narrow-se span,
-      .narrow-sw span,
-      .narrow-below span {
-        top: 44px;
-      }
-
-      .narrow-below span {
-        left: 50%;
-        width: min-content;
-        white-space: normal;
-        text-align: center;
-        transform: translateX(-50%);
-      }
-
-      .narrow-nw span {
-        bottom: 46px;
-      }
-
-      .narrow-se span {
-        left: 38px;
-      }
-
-      .narrow-sw span,
-      .narrow-nw span {
-        right: 38px;
-      }
-
+      /* Venue first, then the paper, then its links */
       .paper {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        column-gap: 10px;
-        padding: 12px 0;
+        grid-template: "areas venue" auto
+                       "main main" auto
+                       "links links" auto / auto minmax(0, 1fr);
+        gap: 2px 10px;
+        padding: 14px 0;
+      }
+
+      .paper-areas {
+        grid-area: areas;
+      }
+
+      .paper-venue {
+        grid-area: venue;
       }
 
       .paper-main {
-        grid-column: 1 / -1;
-        order: -1;
+        grid-area: main;
+      }
+
+      .paper-links {
+        grid-area: links;
+        margin-top: 6px;
       }
     }
 
@@ -1000,19 +999,9 @@
         font-size: clamp(32px, 9.4vw, 40px);
       }
 
-      .areas {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    /* Phones, upright or sideways: no map, the descriptions carry the same areas */
-    @media (max-width: 600px), (max-width: 1099px) and (max-height: 500px) {
+      /* No map */
       .map-band {
         display: none;
-      }
-
-      .areas {
-        padding-top: 6px;
       }
 
       .areas li.is-dim {
@@ -1035,6 +1024,8 @@
 <body>
   <!-- Icons, used as <svg class="icon"><use href="#icon-name"/></svg>. All are lines on a 24x24 grid; .icon sets the line style -->
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <!-- The end of a topic's bar on the map, running out into a drop. In pixels, around the middle of the 13 thick bar -->
+    <defs><path id="drip" d="M-30 -6.5H-16C0 -6.5 2 -1.2 11 -1.2C20 -1.2 21 -8 30 -8A8 8 0 0 1 30 8C21 8 20 1.2 11 1.2C2 1.2 0 6.5 -16 6.5H-30Z" /></defs>
     <symbol id="icon-cv" viewBox="0 0 24 24"><path d="M13.5 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8.5z" /><path d="M13.5 2.5v6h6" /><circle cx="12" cy="12.8" r="1.9" /><path d="M8.6 18.2a3.5 3.5 0 0 1 6.8 0" /></symbol>
     <symbol id="icon-scholar" viewBox="0 0 24 24"><path d="M12 4.5 1.8 9.4 12 14.3l10.2-4.9z" /><path d="M6 11.6v4.7c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.7" /><path d="M22.2 9.4v6.2" /></symbol>
     <symbol id="icon-orcid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7" /><path d="M8.3 10.3v6" /><path d="M8.3 7.4v.01" /><path d="M11.7 7.7h1.9a4.3 4.3 0 0 1 0 8.6h-1.9z" /></symbol>
@@ -1044,6 +1035,7 @@
     <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z" /></symbol>
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" /><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5" /></symbol>
     <symbol id="icon-file" viewBox="0 0 24 24"><path d="M13.5 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8.5z" /><path d="M13.5 2.5v6h6" /><path d="M8.5 13h7M8.5 17h4.5" /></symbol>
+    <symbol id="icon-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5S9.4 5.2 12 2.5z" /></symbol>
     <symbol id="icon-blog" viewBox="0 0 24 24"><path d="M4 20.5l1-4.6L16.6 4.3a2.2 2.2 0 0 1 3.1 3.1L8.1 19z" /><path d="M14.2 6.7l3.1 3.1" /><path d="M13.5 20.5H20.5" /></symbol>
     <symbol id="icon-bibtex" viewBox="0 0 24 24"><path d="M8.5 3.5H8A2.5 2.5 0 0 0 5.5 6v3.5A2.5 2.5 0 0 1 3 12a2.5 2.5 0 0 1 2.5 2.5V18A2.5 2.5 0 0 0 8 20.5h.5" /><path d="M15.5 3.5h.5A2.5 2.5 0 0 1 18.5 6v3.5A2.5 2.5 0 0 0 21 12a2.5 2.5 0 0 0-2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5h-.5" /></symbol>
   </svg>
@@ -1079,32 +1071,59 @@
       <div class="map-band" role="group" aria-label="Map of research areas and where they meet">
         <div class="map" id="research-map">
           <svg class="map-lines map-lines-wide" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
-            <path data-areas="ai" stroke="var(--ai)" d="M5.5 200H292M322 200H761Q785 200 785 179V0" />
-            <path data-areas="economics" stroke="var(--economics)" d="M5.5 300H292M322 300H571Q595 300 595 279V0" />
-            <path data-areas="systems" stroke="var(--systems)" d="M5.5 0H292M322 0H926Q950 0 950 21V200" />
-            <path data-areas="agents" stroke="var(--agents)" d="M5.5 100H292M322 100H950" />
-          </svg>
-          <svg class="map-lines map-lines-narrow" viewBox="0 0 390 410" preserveAspectRatio="none" aria-hidden="true">
-            <path data-areas="ai" stroke="var(--ai)" d="M0 120H323Q343 120 343 140V270" />
-            <path data-areas="economics" stroke="var(--economics)" d="M0 270H343" />
-            <path data-areas="systems" stroke="var(--systems)" d="M294 34V352" />
-            <path data-areas="agents" stroke="var(--agents)" d="M96 34V332Q96 352 116 352H294" />
+            <g data-areas="ai">
+              <path stroke="var(--ai)" d="M5.5 200H268M334 200H761Q785 200 785 179V-19" />
+              <use class="drip" href="#drip" fill="var(--ai)" style="--y: 200px" />
+            </g>
+            <g data-areas="economics">
+              <path stroke="var(--economics)" d="M5.5 300H268M334 300H571Q595 300 595 279V-19" />
+              <use class="drip" href="#drip" fill="var(--economics)" style="--y: 300px" />
+            </g>
+            <g data-areas="systems">
+              <path stroke="var(--systems)" d="M5.5 0H268M334 0H926Q950 0 950 21V200" />
+              <use class="drip" href="#drip" fill="var(--systems)" style="--y: 0px" />
+            </g>
+            <g data-areas="agents">
+              <path stroke="var(--agents)" d="M5.5 100H268M334 100H974" />
+              <use class="drip" href="#drip" fill="var(--agents)" style="--y: 100px" />
+            </g>
           </svg>
 
-          <button type="button" class="line-name line-systems" data-areas="systems">Decentralized systems</button>
-          <button type="button" class="line-name line-agents" data-areas="agents">Secure agentic systems</button>
-          <button type="button" class="line-name line-ai" data-areas="ai">AI for security</button>
-          <button type="button" class="line-name line-economics" data-areas="economics">Cryptoeconomics</button>
+          <!-- The simpler map: the topics' bars with their drops, then the lines that cross -->
+          <svg class="map-lines map-lines-small map-bars" aria-hidden="true">
+            <g data-areas="ai">
+              <line stroke="var(--ai)" x1="6.5" y1="66.667%" x2="100%" y2="66.667%" />
+              <svg x="100%" y="66.667%" overflow="visible"><use href="#drip" x="29" fill="var(--ai)" /></svg>
+            </g>
+            <g data-areas="economics">
+              <line stroke="var(--economics)" x1="6.5" y1="100%" x2="100%" y2="100%" />
+              <svg x="100%" y="100%" overflow="visible"><use href="#drip" x="29" fill="var(--economics)" /></svg>
+            </g>
+            <g data-areas="systems">
+              <line stroke="var(--systems)" x1="6.5" y1="0" x2="100%" y2="0" />
+              <svg x="100%" y="0" overflow="visible"><use href="#drip" x="29" fill="var(--systems)" /></svg>
+            </g>
+            <g data-areas="agents">
+              <line stroke="var(--agents)" x1="6.5" y1="33.333%" x2="100%" y2="33.333%" />
+              <svg x="100%" y="33.333%" overflow="visible"><use href="#drip" x="29" fill="var(--agents)" /></svg>
+            </g>
+          </svg>
+          <svg class="map-lines map-lines-small map-crossings" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <path data-areas="ai" stroke="var(--ai)" d="M0 200H410Q460 200 460 179V-19" />
+            <path data-areas="economics" stroke="var(--economics)" d="M0 300H80Q140 300 140 279V-19" />
+            <path data-areas="systems" stroke="var(--systems)" d="M0 0H840Q890 0 890 21V119" />
+            <path data-areas="agents" stroke="var(--agents)" d="M0 100H955" />
+          </svg>
 
           <!-- Where two areas meet -->
-          <button type="button" class="stop hub label-ne narrow-se" data-areas="ai agents" style="--x: 78.5%; --r: 1; --sx: 24.62%; --sy: 120px"><span>AI red teaming</span></button>
-          <button type="button" class="stop hub label-se narrow-se" data-areas="economics agents" style="--x: 59.5%; --r: 1; --sx: 24.62%; --sy: 270px"><span>Agentic markets</span></button>
-          <button type="button" class="stop hub label-top narrow-nw" data-areas="systems ai" style="--x: 78.5%; --r: 0; --sx: 75.38%; --sy: 120px"><span>Smart contracts</span></button>
-          <button type="button" class="stop hub label-top narrow-sw" data-areas="systems economics" style="--x: 59.5%; --r: 0; --sx: 75.38%; --sy: 270px"><span>DeFi</span></button>
-          <button type="button" class="stop hub label-sw narrow-se" data-areas="systems agents" style="--x: 95%; --r: 1; --sx: 75.38%; --sy: 352px"><span>Governance</span></button>
-          <button type="button" class="stop hub label-se narrow-below" data-areas="ai economics" style="--x: 59.5%; --r: 2; --sx: 87.95%; --sy: 270px"><span>Economic attacks</span></button>
+          <button type="button" class="stop hub label-ne small-wrap" data-areas="ai agents" style="--x: 78.5%; --r: 1; --sx: .46"><span>AI red teaming</span></button>
+          <button type="button" class="stop hub label-se small-wrap" data-areas="economics agents" style="--x: 59.5%; --r: 1; --sx: .14"><span>Agentic markets</span></button>
+          <button type="button" class="stop hub label-ne" data-areas="systems ai" style="--x: 78.5%; --r: 0; --sx: .46"><span>Smart contracts</span></button>
+          <button type="button" class="stop hub label-ne" data-areas="systems economics" style="--x: 59.5%; --r: 0; --sx: .14"><span>DeFi</span></button>
+          <button type="button" class="stop hub label-sw" data-areas="systems agents" style="--x: 95%; --r: 1; --sx: .89"><span>Governance</span></button>
+          <button type="button" class="stop hub label-se" data-areas="ai economics" style="--x: 59.5%; --r: 2; --sx: .14"><span>Economic attacks</span></button>
 
-          <!-- Topics within one area (wide screens only) -->
+          <!-- Topics within one area (full map only) -->
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 37.5%; --r: 0"><span>Confidential computing</span></button>
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 48.5%; --r: 0"><span>Distributed computing</span></button>
           <button type="button" class="stop label-below" data-areas="systems" style="--x: 69%; --r: 0"><span>Blockchains</span></button>
@@ -1158,6 +1177,7 @@
             </div>
             <span class="paper-venue">NeurIPS</span>
             <div class="paper-links">
+              <a class="icon-link" href="https://scdbench.github.io/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-web" /></svg><span>Website</span></a>
               <a class="icon-link" href="https://arxiv.org/abs/2605.29059" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-file" /></svg><span>arXiv</span></a>
               <button type="button" class="bibtex-copy icon-link" aria-label="Copy BibTeX for SCDBench: A Benchmark for LLM-Based Smart Contract Decompilers" data-bibtex="@inproceedings{qin2026scdbench,
   author = {Qin, Kaihua and Song, Dawn and Gervais, Arthur},
@@ -1176,6 +1196,7 @@
             </div>
             <span class="paper-venue">CCS</span>
             <div class="paper-links">
+              <a class="icon-link" href="https://collective.flashbots.net/t/mev-is-a-trap-and-the-smartest-bots-are-the-prey/5050" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-blog" /></svg><span>Blog</span></a>
               <a class="icon-link" href="https://arxiv.org/abs/2504.13398" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-file" /></svg><span>arXiv</span></a>
               <button type="button" class="bibtex-copy icon-link" aria-label="Copy BibTeX for Insecurity Through Obscurity: Veiled Vulnerabilities in Closed-Source Contracts" data-bibtex="@inproceedings{yang2026insecurity,
   author = {Yang, Sen and Qin, Kaihua and Yaish, Aviv and Zhang, Fan},
@@ -1360,7 +1381,7 @@
             <div class="paper-main">
               <h4><a href="https://arxiv.org/abs/2303.17877" target="_blank" rel="noopener">The Blockchain Imitation Game</a></h4>
               <p class="paper-authors"><strong class="author-highlight">Kaihua Qin</strong>, Stefanos Chaliasos, Liyi Zhou, Benjamin Livshits, Dawn Song, Arthur Gervais</p>
-              <p class="paper-tags"><strong>Best DeFi Papers Award 2023</strong> &middot; SBC'23</p>
+              <p class="paper-tags"><span><strong>Best DeFi Papers Award 2023</strong></span> <span>Also presented at <abbr title="Science of Blockchain Conference 2023">SBC'23</abbr></span></p>
             </div>
             <span class="paper-venue">USENIX Security</span>
             <div class="paper-links">
@@ -1429,7 +1450,7 @@
             <div class="paper-main">
               <h4><a href="https://arxiv.org/abs/2208.13035" target="_blank" rel="noopener">SoK: Decentralized Finance (DeFi) Attacks</a></h4>
               <p class="paper-authors">Liyi Zhou, Xihan Xiong, Jens Ernstberger, Stefanos Chaliasos, Zhipeng Wang, Ye Wang, <strong class="author-highlight">Kaihua Qin</strong>, Roger Wattenhofer, Dawn Song, Arthur Gervais</p>
-              <p class="paper-tags">SBC'22</p>
+              <p class="paper-tags"><span>Also presented at <abbr title="Science of Blockchain Conference 2022">SBC'22</abbr></span></p>
             </div>
             <span class="paper-venue">IEEE S&amp;P</span>
             <div class="paper-links">
@@ -1456,7 +1477,7 @@
             <div class="paper-main">
               <h4><a href="https://arxiv.org/abs/2101.05511" target="_blank" rel="noopener">Quantifying Blockchain Extractable Value: How dark is the forest?</a></h4>
               <p class="paper-authors"><strong class="author-highlight">Kaihua Qin</strong>, Liyi Zhou, Arthur Gervais</p>
-              <p class="paper-tags"><strong>Cybersecurity Award 2023, Best Practical Paper</strong> &middot; SBC'22 &middot; CESC'22</p>
+              <p class="paper-tags"><span><strong>Cybersecurity Award 2023, Best Practical Paper</strong></span> <span>Also presented at <abbr title="Science of Blockchain Conference 2022">SBC'22</abbr> and <abbr title="Crypto Economics Security Conference 2022">CESC'22</abbr></span></p>
             </div>
             <span class="paper-venue">IEEE S&amp;P</span>
             <div class="paper-links">
@@ -1507,7 +1528,7 @@
             <div class="paper-main">
               <h4><a href="https://arxiv.org/abs/2106.06389" target="_blank" rel="noopener">An empirical study of DeFi liquidations: incentives, risks, and instabilities</a></h4>
               <p class="paper-authors"><strong class="author-highlight">Kaihua Qin</strong>, Liyi Zhou, Pablo Gamito, Philipp Jovanovic, Arthur Gervais</p>
-              <p class="paper-tags">SBC'22</p>
+              <p class="paper-tags"><span>Also presented at <abbr title="Science of Blockchain Conference 2022">SBC'22</abbr></span></p>
             </div>
             <span class="paper-venue">IMC</span>
             <div class="paper-links">

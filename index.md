@@ -31,10 +31,10 @@ Full list available on [Google Scholar](https://scholar.google.com/citations?use
 ### 2026
 - **[NeurIPS]** SCDBench: A Benchmark for LLM-Based Smart Contract Decompilers
   - **Kaihua Qin**, Dawn Song, Arthur Gervais
-  - [arXiv](https://arxiv.org/abs/2605.29059)
+  - [arXiv](https://arxiv.org/abs/2605.29059) | [Website](https://scdbench.github.io/)
 - **[CCS]** Insecurity Through Obscurity: Veiled Vulnerabilities in Closed-Source Contracts
   - Sen Yang, **Kaihua Qin**, Aviv Yaish, Fan Zhang
-  - [arXiv](https://arxiv.org/abs/2504.13398)
+  - [arXiv](https://arxiv.org/abs/2504.13398) | [Blog](https://collective.flashbots.net/t/mev-is-a-trap-and-the-smartest-bots-are-the-prey/5050)
 
 ### 2025
 - **[ISSTA]** Enhancing Smart Contract Security Analysis with Execution Property Graphs

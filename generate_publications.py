@@ -147,7 +147,17 @@ AREAS = {
 # Short venue names in publications.bib that need spelling out on the page
 VENUE_NAMES = {'S&P': 'IEEE S&P', 'Security': 'USENIX Security'}
 
-SKIP_BIB_FIELDS = {'_type', '_id', 'abbr', 'areas', 'tags', 'arxiv', 'eprint', 'blog', 'pdf'}
+# Tags such as SBC'23 that are shown as "Also presented at SBC'23"
+ALSO_PRESENTED_AT = {
+    'SBC': 'Science of Blockchain Conference',
+    'CESC': 'Crypto Economics Security Conference',
+}
+
+# Links besides the paper itself, with their icons; the field in publications.bib is the
+# lowercase label, for example website={https://...}
+EXTRA_LINKS = {'Website': 'web', 'Blog': 'blog'}
+
+SKIP_BIB_FIELDS = {'_type', '_id', 'abbr', 'areas', 'tags', 'arxiv', 'eprint', 'blog', 'website', 'pdf'}
 BIB_FIELD_ORDER = [
     'author', 'title', 'editor', 'booktitle', 'journal', 'series', 'volume',
     'number', 'pages', 'publisher', 'address', 'organization', 'year', 'url',
@@ -168,11 +178,23 @@ def parse_tags(entry):
 
 
 def make_tags_html(entry):
-    tags = []
+    """Awards and other notes, then where else the paper was presented."""
+    notes, talks = [], []
     for tag in parse_tags(entry):
+        talk = re.fullmatch(r"(\w+)'(\d{2})", tag)
+        if talk and talk[1] in ALSO_PRESENTED_AT:
+            name = f'{ALSO_PRESENTED_AT[talk[1]]} 20{talk[2]}'
+            talks.append(f'<abbr title="{html_escape(name)}">{html_escape(tag)}</abbr>')
+            continue
         label = html_escape(tag.replace(' -- ', ', '))
-        tags.append(f'<strong>{label}</strong>' if 'Award' in tag else label)
-    return ' &middot; '.join(tags)
+        notes.append(f'<strong>{label}</strong>' if 'Award' in tag else label)
+
+    parts = []
+    if notes:
+        parts.append(f"<span>{' &middot; '.join(notes)}</span>")
+    if talks:
+        parts.append(f"<span>Also presented at {' and '.join(talks)}</span>")
+    return ' '.join(parts)
 
 
 def make_areas_html(entry):
@@ -207,11 +229,10 @@ def paper_links(entry):
         links.append(('PDF', entry['pdf']))
     if not links and 'url' in entry:
         links.append(('Paper', entry['url']))
-    # Few papers have a blog post, so it goes first: the links are right-aligned
+    # Few papers have these, so they go first: the links are right-aligned
     # and the ones every paper has then line up down the list
-    if 'blog' in entry:
-        links.insert(0, ('Blog', entry['blog']))
-    return links
+    extras = [(label, entry[label.lower()]) for label in EXTRA_LINKS if label.lower() in entry]
+    return extras + links
 
 
 def make_link(label, url):
@@ -224,7 +245,7 @@ def with_icon(icon, label):
 
 
 def make_icon_link(label, url):
-    icon = 'blog' if label == 'Blog' else 'file'
+    icon = EXTRA_LINKS.get(label, 'file')
     return (f'<a class="icon-link" href="{html_escape(url)}" target="_blank" rel="noopener">'
             f'{with_icon(icon, label)}</a>')
 
@@ -234,8 +255,8 @@ def make_entry_html(entry):
     links = paper_links(entry)
     tags = make_tags_html(entry)
 
-    # The title opens the paper itself, so a blog post alone does not count
-    paper_url = next((url for label, url in links if label != 'Blog'), None)
+    # The title opens the paper itself, so a website or blog post alone does not count
+    paper_url = next((url for label, url in links if label not in EXTRA_LINKS), None)
     main = [
         f'<h4>{make_link(title, paper_url) if paper_url else title}</h4>',
         f'<p class="paper-authors">{format_authors(entry.get("author", ""))}</p>',
@@ -328,6 +349,8 @@ def make_entry_md(entry):
         links.append(f"[arXiv](https://arxiv.org/abs/{entry['arxiv']})")
     if 'eprint' in entry:
         links.append(f"[ePrint](https://eprint.iacr.org/{entry['eprint']})")
+    if 'website' in entry:
+        links.append(f"[Website]({entry['website']})")
     if 'blog' in entry:
         links.append(f"[Blog]({entry['blog']})")
     if 'pdf' in entry:
