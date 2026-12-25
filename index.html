@@ -1655,6 +1655,16 @@
         selected = button === selected ? null : button;
         render();
       }));
+
+      // A click or tap anywhere else clears the highlight. This listens to pointerup because
+      // Safari on iPad sends no click for a tap on plain text or empty space; scrolling by
+      // touch ends in pointercancel instead, so it keeps the highlight.
+      document.addEventListener('pointerup', event => {
+        if (!selected || event.button !== 0) return;
+        if ([...buttons].some(button => button.contains(event.target))) return;
+        selected = null;
+        render();
+      });
       render();
     }
 
